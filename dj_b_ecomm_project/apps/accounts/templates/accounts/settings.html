@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Settings / ShopEase{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 col-lg-2 mb-4">
+      <div class="list-group position-sticky" style="top: 1rem;">
+        <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+        </a>
+        <a href="{% url 'my_orders' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">
+            <i class="bi bi-bag-check me-2"></i> Orders
+        </a>
+        <a href="{% url 'stock_products_list' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'stock_products_list' %}active{% endif %}">
+            <i class="bi bi-box-seam me-2"></i> Products
+        </a>
+        <a href="{% url 'admin_settings' %}" class="list-group-item list-group-item-action active">
+            <i class="bi bi-gear me-2"></i> Settings
+        </a>
+        <a href="{% url 'logout' %}" class="list-group-item list-group-item-action text-danger">
+            <i class="bi bi-box-arrow-right me-2"></i> Logout
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-9 col-lg-10">
+      <div class="card shadow-sm rounded-4 p-4">
+        <h3 class="mb-4">Settings</h3>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="settingsTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button">Profile</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button">Account Preferences</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="privacy-tab" data-bs-toggle="tab" data-bs-target="#privacy" type="button">Privacy & Security</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="app-tab" data-bs-toggle="tab" data-bs-target="#app" type="button">App Settings</button>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="settingsTabContent">
+          <!-- Profile -->
+          <div class="tab-pane fade show active" id="profile">
+            <h5 class="mb-3">Profile Settings</h5>
+            <form method="POST">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" value="{{ user.get_full_name }}" disabled>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" value="{{ user.email }}" disabled>
+              </div>
+            </form>
+          </div>
+
+          <!-- Account Preferences -->
+          <div class="tab-pane fade" id="account">
+            <h5 class="mb-3">Account Preferences</h5>
+            <form method="POST">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">Language</label>
+                <select class="form-select">
+                  {% for lang in languages %}
+                  <option value="{{ lang }}" {% if user.profile.language == lang %}selected{% endif %}>{{ lang }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Timezone</label>
+                <select class="form-select">
+                  {% for tz in timezones %}
+                  <option value="{{ tz }}" {% if user.profile.timezone == tz %}selected{% endif %}>{{ tz }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </form>
+          </div>
+
+          <!-- Privacy & Security -->
+          <div class="tab-pane fade" id="privacy">
+            <h5 class="mb-3">Privacy & Security</h5>
+            <form method="POST">
+              {% csrf_token %}
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="2fa" {% if user.profile.two_factor_enabled %}checked{% endif %}>
+                <label class="form-check-label" for="2fa">Enable Two-Factor Authentication (2FA)</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="blockUser">
+                <label class="form-check-label" for="blockUser">Block User</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="privateAccount" {% if user.profile.is_private %}checked{% endif %}>
+                <label class="form-check-label" for="privateAccount">Make Account Private</label>
+              </div>
+            </form>
+          </div>
+
+          <!-- App Settings -->
+          <div class="tab-pane fade" id="app">
+            <h5 class="mb-3">App Settings</h5>
+            <form method="POST">
+              {% csrf_token %}
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="darkMode" {% if user.profile.dark_mode %}checked{% endif %}>
+                <label class="form-check-label" for="darkMode">Dark Mode</label>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Dashboard Analytics</label>
+                <select class="form-select">
+                  <option {% if user.profile.analytics_level == 'Basic' %}selected{% endif %}>Basic</option>
+                  <option {% if user.profile.analytics_level == 'Advanced' %}selected{% endif %}>Advanced</option>
+                  <option {% if user.profile.analytics_level == 'Professional' %}selected{% endif %}>Professional</option>
+                </select>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="mt-4 text-center">
+          <button class="btn btn-success px-4">💾 Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.list-group-item.active {
+    background-color: #0d6efd !important;
+    color: white !important;
+    font-weight: 500;
+    border-radius: 0.5rem;
+}
+.list-group-item.active i {
+    color: white !important;
+}
+.nav-tabs .nav-link.active {
+    background-color: #0d6efd;
+    color: white !important;
+}
+.nav-tabs .nav-link {
+    color: #0d6efd;
+}
+</style>
+{% endblock %}
